@@ -1,0 +1,25 @@
+:root { --brass:#c7a46b; --coal:#141415; --bone:#eee5d2; }
+#overlay { background:radial-gradient(ellipse,#2a23195c,#090908ed); overflow:auto; }
+#overlay .panel { background:linear-gradient(145deg,#272522fa,#101011fa); color:var(--bone); border:1px solid var(--brass); box-shadow:0 0 0 5px #111,0 0 0 6px #746044,0 32px 90px #000b; }
+#overlay :is(.kicker,h1,.result-en,.phase-brief b,.result-stats b) { color:var(--brass); }
+#overlay :is(.lead,.control-grid,.arsenal,.phase-brief,.result-stats,.note,.forge-entry) { color:#d3cbbb; border-color:#756349; }
+#overlay .phase-brief { background:#08080866; }
+#overlay kbd, #overlay .primary { background:var(--brass); color:#16130f; }
+#overlay .primary:hover { background:#ffdf9f; }
+#overlay .forge-entry { background:transparent; }
+#overlay label { display:block; margin:12px 0; color:var(--brass); }
+#ring,#encounter { background:#151515; color:var(--bone); padding:7px; border:1px solid #857252; font:inherit; }
+#hud :is(.health-panel,.stamina-panel,.boss-bar,.brand,.wave-info,.hint,.weapon) { background:#121212ed; border:1px solid #77674f; color:var(--bone); box-shadow:0 3px 10px #0005; }
+#hud :is(.health-head em,.w-kind,#enemy-count,#supplies,.boss-name,#cue) { color:var(--brass); }
+#hud .weapon img { filter:invert(1); }
+#hud .weapon.selected { border-color:#ffce87; background:#453824; }
+#hud kbd, #hud .w-key { color:#181510; background:var(--brass); }
+#hud :is(.health-bar,.stamina-bar,.boss-track) { background:#302a26; border:1px solid #79684a; }
+#hud :is(#hp-fill,#boss-fill) { background:linear-gradient(#ba5039,#78221e); }
+#hud #stamina-fill { background:#899f65; }
+#supplies { margin-top:6px; }
+#hud .boss-bar { top:19px; width:min(510px,45vw); }
+#hud .boss-foot { font-size:12px; }
+#hud .wave-banner { top:22%; padding:5px; width:32%; pointer-events:none; }
+#hud :is(.wb-en,.wb-kicker,#wb-sub) { display:none; }
+@media(max-width:1080px){#hud :is(.health-panel,.stamina-panel){width:23vw;left:6px} #hud .wave-info{display:none} #hud .boss-bar{left:auto;right:8px;transform:none}}

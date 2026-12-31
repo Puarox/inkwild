@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <meta name="description" content="墨野 INKWILD — 一款黑白像素风 2D 横版沙盒游戏：挖掘、建造、手作、探索并击败永夜里的蚀月之眼。">
+  <title>墨野 INKWILD · 黑白像素沙盒</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="title-mode">
+<div id="app">
+  <canvas id="game" aria-label="墨野像素游戏画面"></canvas>
+
+  <!-- ============================== 游戏 HUD ============================== -->
+  <div id="hud">
+    <div id="vignette"></div>
+    <div id="hurt-flash"></div>
+
+    <header class="hud-top">
+      <section class="hud-panel status-card" id="status-card">
+        <div class="status-head">
+          <span class="brand-inline"><i class="brand-sq"></i>墨野 <em>INKWILD</em></span>
+          <span id="zone-chip" class="zone-chip">白桦林 · 地表</span>
+        </div>
+        <div class="hp-row">
+          <span class="stat-label">生命</span>
+          <div class="hp-track"><div id="hp-fill"></div><div class="hp-ticks"></div></div>
+          <span id="hp-text">100 / 100</span>
+        </div>
+        <div class="sub-row">
+          <div class="sub-stat"><span>冲刺</span><div class="mini-track"><div id="dash-fill"></div></div></div>
+          <div class="sub-stat" id="breath-stat"><span>气息</span><div class="mini-track"><div id="breath-fill"></div></div></div>
+        </div>
+        <div class="status-meta"><span id="meta-seed">种子 —</span><span id="meta-depth">深度 0m</span></div>
+      </section>
+
+      <section class="hud-panel clock-card" aria-label="昼夜时间">
+        <canvas id="clock-icon" width="16" height="16" aria-hidden="true"></canvas>
+        <div class="clock-copy">
+          <div id="clock-day">第 1 天 · 白昼</div>
+          <div class="clock-sub"><span id="clock-time">08:00</span><span class="dot-sep">/</span><span id="weather-label">晴</span></div>
+        </div>
+        <div class="clock-track" aria-hidden="true"><div id="clock-night"></div><div id="clock-fill"></div><div id="clock-dot"></div></div>
+      </section>
+
+      <aside class="hud-right">
+        <div class="hud-panel minimap-card">
+          <div class="panel-head"><span>图志 <em>MAP</em></span><button id="btn-map" class="tiny-btn" type="button">M · 展开</button></div>
+          <canvas id="minimap" width="120" height="70" aria-label="局部小地图"></canvas>
+          <div class="minimap-foot"><span id="mini-coords">X 104 · Y 41</span><span id="mini-waystones">纪碑 0/3</span></div>
+        </div>
+        <div class="hud-panel quest-card" id="quest-card"></div>
+      </aside>
+    </header>
+
+    <div id="boss-bar" class="boss-bar" hidden>
+      <div class="boss-inner">
+        <div class="boss-head"><span>THE ECLIPSE EYE</span><span id="boss-phase">一相 · 凝视</span></div>
+        <div class="boss-name">蚀月之眼</div>
+        <div class="boss-track"><div id="boss-fill"></div><i class="boss-mark" style="left:60%"></i><i class="boss-mark" style="left:25%"></i></div>
+        <div class="boss-foot"><span id="boss-hp-text">720 / 720</span><span>躲开冲锋 · 击碎凝视</span></div>
+      </div>
+    </div>
+
+    <div id="area-banner" class="area-banner" aria-live="polite">
+      <div class="banner-box"><div class="banner-kicker" id="banner-kicker"></div><h2 id="banner-title"></h2><div class="banner-en" id="banner-en"></div><p id="banner-sub"></p></div>
+    </div>
+
+    <div id="toasts" aria-live="polite"></div>
+
+    <div id="interact-prompt" class="interact-prompt" hidden><kbd>F</kbd><span class="prompt-sep">/</span><kbd class="mouse-key">右键</kbd><span id="interact-text">互动</span></div>
+
+    <aside class="hud-panel item-info" id="item-info">
+      <div class="panel-head"><span>手中 <em>HELD</em></span><span id="item-info-type" class="item-type">工具</span></div>
+      <div class="item-info-row">
+        <div class="item-info-icon-wrap"><img id="item-info-icon" alt="" draggable="false"></div>
+        <div class="item-info-copy"><strong id="item-info-name">旧镐</strong><p id="item-info-desc"></p></div>
+      </div>
+    </aside>
+
+    <div id="controls-hint" class="controls-hint" aria-label="操作提示">
+      <span><kbd>E</kbd>行囊 / 手作</span><span><kbd>Q</kbd>快速疗伤</span><span><kbd>Shift</kbd>冲刺</span><span><kbd>Esc</kbd>暂停</span>
+    </div>
+
+    <div id="saved-indicator" class="saved-indicator" hidden>已保存</div>
+
+    <footer class="hotbar-wrap">
+      <div class="hotbar-label" id="hotbar-label"><b id="hotbar-item-name">旧镐</b><span id="hotbar-item-tip">左键：开采</span></div>
+      <div id="hotbar" role="toolbar" aria-label="快捷栏"></div>
+    </footer>
+  </div>
+
+  <!-- ============================== 标题画面 ============================== -->
+  <section id="screen-title" aria-label="墨野 标题画面">
+    <div class="title-paper">
+      <header class="title-top">
+        <span class="title-brand"><i class="brand-sq"></i>墨野 <em>INKWILD</em></span>
+        <span class="title-edition">MONOCHROME PIXEL SANDBOX · VOL. 01</span>
+        <button id="btn-title-sound" class="chip-btn" type="button" aria-pressed="true">音效：开</button>
+      </header>
+
+      <div class="title-main">
+        <div class="kicker"><span class="kicker-line"></span>1-BIT · PIXEL · SANDBOX</div>
+        <h1 class="logo" aria-label="墨野 INKWILD">
+          <span class="logo-cn">墨野</span>
+          <span class="logo-side"><b>INKWILD</b><small>像素沙盒 · 第一夜</small></span>
+        </h1>
+        <p class="tagline">在一张无边白纸上，<br>砍树、挖矿、造屋、点燃火把，<br>然后把长夜里的那只眼睛，<em>打回黎明。</em></p>
+
+        <div class="title-actions">
+          <button id="btn-continue" class="btn btn-primary" type="button">继续旅程 <span class="btn-arrow">→</span></button>
+          <button id="btn-new" class="btn" type="button">开始新旅程 <span class="btn-arrow">→</span></button>
+          <button id="btn-how" class="btn btn-quiet" type="button">操作说明</button>
+        </div>
+        <div id="save-summary" class="save-summary" hidden></div>
+
+        <div class="seed-row">
+          <label for="seed-input">世界种子</label>
+          <input id="seed-input" type="text" maxlength="18" autocomplete="off" spellcheck="false" placeholder="留空则随机">
+          <span class="seed-hint">每个种子，都是一张不同的像素地图</span>
+        </div>
+      </div>
+
+      <div class="title-features">
+        <div><b>01</b><span>程序化世界<small>白桦林 / 墨沼 / 霜脊 · 地下城与墨晶矿脉</small></span></div>
+        <div><b>02</b><span>挖掘 · 建造 · 手作<small>23 张配方 · 6 类敌人 · 营火、木箱与月晶灯</small></span></div>
+        <div><b>03</b><span>三座纪碑，一只巨眼<small>昼夜交替 · Boss 三阶段 · 通关后继续自由探索</small></span></div>
+      </div>
+
+      <footer class="title-foot"><span>v1.0 · 离线可玩 · 自动存档</span><span>16 × 16 PIXEL TILES · BUILT WITH CANVAS</span></footer>
+    </div>
+
+    <div class="title-art-wrap">
+      <canvas id="title-art" aria-hidden="true"></canvas>
+      <div class="title-art-top"><span>FIG. 01</span><span>永夜 · 蚀月</span></div>
+      <div class="title-art-caption"><span>永夜之下，仍在等待第一簇火。</span></div>
+      <div class="title-stamp" aria-hidden="true"><span>单色</span><span>沙盒</span><span>自由</span></div>
+    </div>
+  </section>
+
+  <div id="modal-root" hidden></div>
+  <div id="tooltip" hidden></div>
+  <div id="cursor-ghost" hidden><img id="cursor-ghost-img" alt=""><span id="cursor-ghost-count"></span></div>
+</div>
+<noscript><div class="noscript">《墨野 INKWILD》需要启用 JavaScript 才能运行。请在现代浏览器中打开本页面。</div></noscript>
+
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/pixelsprites.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

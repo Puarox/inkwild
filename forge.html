@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>墨野 INKWILD · 地图工坊</title>
+  <link rel="stylesheet" href="css/forge.css">
+</head>
+<body>
+<div id="forge-app">
+  <header class="topbar">
+    <div class="brand" aria-label="墨野 INKWILD 地图工坊">
+      <span class="brand-cn">墨野</span>
+      <span class="brand-en">INKWILD</span>
+      <span class="brand-badge">地图工坊</span>
+    </div>
+
+    <div class="seed-cluster">
+      <label for="seed-input"><span>世界种子</span><em>SEED</em></label>
+      <input id="seed-input" type="text" value="20261225" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="世界种子，可输入数字或词语">
+      <button id="generate-btn" class="btn btn-solid" type="button">生成三境</button>
+      <button id="dice-btn" class="btn btn-quiet" type="button" title="随机选一个种子并生成">随机</button>
+    </div>
+
+    <div class="top-actions" role="toolbar" aria-label="地图文件与试走">
+      <button id="undo-btn" class="btn btn-quiet" type="button" title="撤销 Ctrl+Z" disabled>↶ 撤销</button>
+      <button id="redo-btn" class="btn btn-quiet" type="button" title="重做 Ctrl+Y" disabled>↷ 重做</button>
+      <span class="top-divider" aria-hidden="true"></span>
+      <button id="save-btn" class="btn btn-quiet" type="button" title="保存到浏览器 Ctrl+S">保存</button>
+      <button id="export-btn" class="btn btn-quiet" type="button" title="把当前地图导出为 JSON">导出</button>
+      <button id="import-btn" class="btn btn-quiet" type="button" title="读取一份地图工坊 JSON">导入</button>
+      <button id="preview-btn" class="btn btn-play" type="button">试走地图 <span>▶</span></button>
+      <a class="exit-link" href="index.html" title="回到 Boss 战试炼">Boss 战 ↗</a>
+    </div>
+    <input id="import-file" type="file" accept=".json,application/json" hidden>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="地形画笔与小组件">
+      <div class="side-title"><span>营造手记</span><small>FIELD KIT · 10</small></div>
+
+      <div class="tool-row" id="tool-row" role="toolbar" aria-label="编辑工具">
+        <button class="tool-btn active" type="button" data-tool="brush" title="画笔 B"><i>✎</i><span>画笔</span><kbd>B</kbd></button>
+        <button class="tool-btn" type="button" data-tool="eraser" title="橡皮 E"><i>◩</i><span>橡皮</span><kbd>E</kbd></button>
+        <button class="tool-btn" type="button" data-tool="picker" title="吸管 I"><i>⌖</i><span>吸色</span><kbd>I</kbd></button>
+        <button class="tool-btn" type="button" data-tool="pan" title="抓手 H：拖动画布（也可用中键/右键/空格拖动）"><i>✥</i><span>抓手</span><kbd>H</kbd></button>
+      </div>
+
+      <div class="brush-size-row">
+        <span>笔径 <em>BRUSH</em></span>
+        <div id="size-group" role="group" aria-label="画笔大小">
+          <button type="button" data-size="1" class="active">1×1</button>
+          <button type="button" data-size="3">3×3</button>
+          <button type="button" data-size="5">5×5</button>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist" aria-label="绘制内容">
+        <button id="tab-brushes" class="tab active" type="button" role="tab" aria-selected="true" data-tab="brushes">地形画笔</button>
+        <button id="tab-stamps" class="tab" type="button" role="tab" aria-selected="false" data-tab="stamps">小组件 <b>10</b></button>
+      </div>
+
+      <div id="brush-pane" class="tab-pane" role="tabpanel"></div>
+      <div id="stamp-pane" class="tab-pane" role="tabpanel" hidden>
+        <p class="stamp-lead">选一枚组件，再在地图上单击盖下。生成器也是用同一批组件按种子落笔的。</p>
+        <div id="stamp-grid"></div>
+        <div id="stamp-info"><b id="stamp-info-name">未选组件</b><p id="stamp-info-desc">点选上面的任意一枚小组件，把它盖进你的舆图。</p></div>
+      </div>
+
+      <div class="side-foot">
+        生成器不是另一套规则。<br>它只是按种子，把这些小组件一枚枚盖下去。
+      </div>
+    </aside>
+
+    <main id="stage" class="stage" aria-label="三境地图画布区域">
+      <canvas id="map-canvas" aria-label="可编辑的三境地图。滚轮缩放，按住空格或使用抓手拖动。"></canvas>
+      <div id="map-cursor" hidden></div>
+
+      <div class="stage-head">
+        <div class="stage-kicker"><span>三境舆图</span><i>WORLD ATLAS</i><span class="issue" id="atlas-code">No. 000</span></div>
+        <h1 id="map-title">三境归途</h1>
+        <p id="map-caption">由 10 枚小组件与散点植被拼成的墨野世界。</p>
+      </div>
+
+      <div class="stage-tools" role="group" aria-label="缩放视图">
+        <button id="zoom-out-btn" type="button" title="缩小">−</button>
+        <button id="zoom-fit-btn" type="button" title="适应整张地图">适应</button>
+        <button id="zoom-in-btn" type="button" title="放大">＋</button>
+        <span id="zoom-readout">2.55 px/格</span>
+      </div>
+
+      <div class="focus-bar" role="group" aria-label="近看三境地貌">
+        <span>走近看看</span>
+        <button type="button" data-focus="0"><i class="swatch forest"></i>白桦林</button>
+        <button type="button" data-focus="1"><i class="swatch swamp"></i>墨沼</button>
+        <button type="button" data-focus="2"><i class="swatch snow"></i>霜脊</button>
+      </div>
+
+      <div class="legend" aria-label="三境地貌图例">
+        <span><i class="swatch forest"></i>01 白桦林 <b id="legend-forest">184</b></span>
+        <span><i class="swatch swamp"></i>02 墨沼 <b id="legend-swamp">134</b></span>
+        <span><i class="swatch snow"></i>03 霜脊 <b id="legend-snow">118</b></span>
+        <em>436 × 156 格</em>
+      </div>
+
+      <div id="stage-toast" class="stage-toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <footer class="statusbar">
+    <span class="status-brand">INKWILD FORGE <i>v1</i></span>
+    <span id="status-coords">格 — , —</span>
+    <span id="status-tile">把指针移到地图上</span>
+    <span class="status-sep" aria-hidden="true"></span>
+    <span id="status-msg">沙盘已铺开</span>
+    <span id="status-save" class="status-save">● 未保存</span>
+    <span class="status-keys">B 画笔 · E 橡皮 · I 吸色 · H 抓手 · 空格拖动 · Ctrl+Z 撤销 · Ctrl+S 保存</span>
+  </footer>
+</div>
+
+<div id="play-overlay" hidden aria-label="地图实机试走">
+  <canvas id="play-canvas" aria-label="试走画面：A D 移动，空格跳跃，Shift 冲刺，Esc 返回工坊"></canvas>
+  <div class="play-hud">
+    <div class="play-top">
+      <div class="play-badge"><span class="play-pip">试走</span><span id="play-title">三境舆图</span><em>ROAM MODE</em></div>
+      <button id="preview-exit" class="play-exit" type="button">返回工坊 <kbd>Esc</kbd></button>
+    </div>
+    <div class="play-zone"><span>此刻所在</span><b id="play-zone">白桦林</b></div>
+    <div class="play-controls">
+      <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+      <span><kbd>空格</kbd> 跳跃</span>
+      <span><kbd>Shift</kbd> 冲刺</span>
+      <span><kbd>Esc</kbd> 回工坊</span>
+    </div>
+    <div class="play-note">试走只开放移动 · 建造、挖掘与战斗留在正式版</div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/pixelsprites.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/forge-core.js"></script>
+<script src="js/forge.js"></script>
+</body>
+</html>

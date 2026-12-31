@@ -1,0 +1,5 @@
+.tools/
+node_modules/
+shots/
+vigil-*.png
+knight-*.png
