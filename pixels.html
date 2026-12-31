@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#131416">
+  <title>墨野 INKWILD · 像素美术工坊</title>
+  <link rel="stylesheet" href="css/pixels.css">
+  <script defer src="js/pixel-kit.js"></script>
+  <script defer src="js/pixels.js"></script>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M14 0h4v4h4v4h4v4h4v8h-4v4h-4v4h-4v4h-4v-4h-4v-4H6v-4H2v-8h4V8h4V4h4z"/><path fill="#191919" d="M14 6h4v10h4v4h-4v6h-4v-6h-4v-4h4z"/></svg>墨野 <small>INKWILD</small></div>
+  <h1>像素美术工坊</h1>
+  <nav><a href="forge.html" data-icon="map">关卡工坊</a><a href="index.html" data-icon="sword">进入战斗</a></nav>
+</header>
+<main>
+  <aside class="library panel">
+    <h2 data-icon="layers">素材生成器 <small>SPRITES</small></h2>
+    <div id="gallery"></div>
+    <form id="generator">
+      <label for="seed">生成种子</label>
+      <div class="row"><input type="text" id="seed" value="2026" required maxlength="64" aria-label="生成种子"><button type="button" id="dice" data-icon="dice" title="随机种子并生成" aria-label="随机种子并生成"></button></div>
+      <button class="primary wide" data-icon="spark">生成素材</button>
+    </form>
+    <button class="wide" id="import" data-icon="upload">导入 / 粘贴 AI JSON</button>
+  </aside>
+  <section class="panel workspace">
+    <div class="bar">
+      <h2 data-icon="canvas">画布</h2>
+      <button id="size" title="调整尺寸或新建画布"></button>
+      <div class="spacer"></div>
+      <button id="undo" data-icon="undo" title="撤销 Ctrl+Z" aria-label="撤销"></button>
+      <button id="redo" data-icon="redo" title="重做 Ctrl+Y" aria-label="重做"></button>
+    </div>
+    <div class="bar tools" role="toolbar" aria-label="绘制工具">
+      <button data-tool="pixel" data-icon="pen" title="画笔 B"></button>
+      <button data-tool="erase" data-icon="erase" title="橡皮 E"></button>
+      <button data-tool="fill" data-icon="fill" title="填充 G"></button>
+      <button data-tool="pick" data-icon="pick" title="吸管 I"></button>
+      <button data-tool="line" data-icon="line" title="直线 L"></button>
+      <button data-tool="rect" data-icon="rect" title="实心矩形 R"></button>
+      <span class="spacer"></span>
+      <button id="flipX" data-icon="flip" title="水平翻转" aria-label="水平翻转"></button>
+      <button id="flipY" data-icon="flip" title="垂直翻转" aria-label="垂直翻转"></button>
+      <button id="grid" data-icon="grid" title="网格 H" aria-label="网格" aria-pressed="true"></button>
+    </div>
+    <div id="stage">
+      <div id="frame"><canvas id="art" aria-label="像素编辑画布"></canvas><div id="mesh"></div><div id="cursor" hidden></div></div>
+    </div>
+    <div class="bar status"><span id="toolName"></span><output id="xy">X – · Y –</output><span class="spacer"></span><span id="zoom"></span></div>
+  </section>
+  <aside class="inspector panel">
+    <h2 data-icon="eye">实时预览 <small>PREVIEW</small></h2>
+    <div class="preview"><canvas id="preview"></canvas></div>
+    <h2 data-icon="palette">调色板 <small id="count"></small></h2>
+    <div id="palette"></div>
+    <div class="row color"><input id="tint" type="color" aria-label="替换所选颜色"><label for="tint" id="hex"></label><button id="add" title="新增色板颜色" aria-label="新增色板颜色" data-icon="plus"></button></div>
+    <div class="exports">
+      <button class="primary wide" id="png" data-icon="download">导出 PNG</button>
+      <button class="wide" id="json" data-icon="code">导出 JSON</button>
+    </div>
+  </aside>
+</main>
+<footer><span>左键绘制　·　右键擦除　·　Alt 取色　·　悬停工具查看快捷键</span><small>INK-SPRITE / 1</small></footer>
+<dialog id="exchange">
+  <form id="load">
+    <h2 data-icon="code">导入像素素材</h2>
+    <p>粘贴 AI 生成的 ink-sprite/1 JSON，或打开本地文件。调色板用单字符索引，英文句点代表透明像素。</p>
+    <textarea id="source" required spellcheck="false" aria-label="像素 JSON" placeholder='{"format":"ink-sprite/1","palette":{"a":"#ecba72"},"rows":[".a.","aaa",".a."]}'></textarea>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <p role="alert" id="error"></p>
+    <div class="row"><button type="button" id="browse">选择文件</button><div class="spacer"></div><button type="button" data-close>取消</button><button class="primary">导入</button></div>
+  </form>
+</dialog>
+<dialog id="dimensions">
+  <form id="resize">
+    <h2 data-icon="canvas">画布尺寸</h2>
+    <p>宽高均为 1–96 像素。调整时保留左上角，超出范围的像素会被裁剪。</p>
+    <div class="row"><label>宽度<input id="w" type="number" required min="1" max="96"></label><label>高度<input id="h" type="number" required min="1" max="96"></label></div>
+    <div class="row"><button id="blank">新建空白</button><span class="spacer"></span><button type="button" data-close>取消</button><button class="primary">调整尺寸</button></div>
+  </form>
+</dialog>
+<div id="notice" role="status" hidden></div>
+</body>
+</html>

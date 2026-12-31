@@ -19,7 +19,7 @@
     <div class="seed-cluster">
       <label for="seed-input"><span>世界种子</span><em>SEED</em></label>
       <input id="seed-input" type="text" value="20261225" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="24" aria-label="世界种子，可输入数字或词语">
-      <button id="generate-btn" class="btn btn-solid" type="button">生成三境</button>
+      <button id="generate-btn" class="btn btn-solid" type="button">生成地形</button>
       <button id="dice-btn" class="btn btn-quiet" type="button" title="随机选一个种子并生成">随机</button>
     </div>
 
@@ -38,7 +38,18 @@
 
   <div class="workspace">
     <aside class="sidebar" aria-label="地形画笔与小组件">
-      <div class="side-title"><span>营造手记</span><small>FIELD KIT · 10</small></div>
+      <div class="side-title"><span>营造手记</span><a href="pixels.html" target="_blank" rel="noopener">像素工坊 ↗</a></div>
+      <div class="kit">
+        <select id="style" aria-label="地貌风格"><option value="wild">原野 · 三境</option><option value="valley">雾谷</option><option value="ridge">霜脊</option><option value="ruins">断垣</option><option value="arena">钟楼庭院</option></select>
+        <button id="new-level">按种子生成</button><button id="recipe-btn">AI 指令</button>
+        <button data-tool="spawn" class="tool-btn">出生点</button><button data-tool="fill" class="tool-btn">填充</button><button id="art-btn">导入布景</button>
+        <button data-tool="remove" class="tool-btn">去布景</button><button id="arena-btn">整备擂台</button><button id="fight-btn">试战 ↗</button>
+        <input id="art-file" type="file" accept=".json" hidden>
+      </div>
+      <dialog id="recipe"><h2>AI 指令　/　关卡</h2><p>仅 ops 修改当前地图；包含 style 或 seed 将重新生成。左上角 (0,0)，出生点选脚下的地面格。</p>
+        <textarea id="code" spellcheck="false" aria-label="关卡指令"></textarea>
+        <pre id="report"></pre><button id="apply">应用为一步</button> <button id="inspect">检查出生区</button> <button id="close">关闭</button>
+      </dialog>
 
       <div class="tool-row" id="tool-row" role="toolbar" aria-label="编辑工具">
         <button class="tool-btn active" type="button" data-tool="brush" title="画笔 B"><i>✎</i><span>画笔</span><kbd>B</kbd></button>
@@ -145,6 +156,9 @@
 <script src="js/game.js"></script>
 <script src="js/render.js"></script>
 <script src="js/forge-core.js"></script>
+<script src="js/pixel-kit.js"></script>
+<script src="js/level-kit.js"></script>
 <script src="js/forge.js"></script>
+<script src="js/recipe.js"></script>
 </body>
 </html>

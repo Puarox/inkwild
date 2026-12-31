@@ -295,3 +295,21 @@ kbd {
   .stage-tools { top: 16px; }
   .legend { bottom: 14px; }
 }
+.kit {display:flex;flex-wrap:wrap;gap:3px;margin:0 0 8px}
+.kit button,.kit select,#recipe button {font:600 11px sans-serif;padding:4px 6px;min-width:0;background:#fffaf0;color:#232221;border:1px solid #a19a8e;cursor:pointer;height:24px}
+.kit button:hover,.kit button.active,#recipe button:hover,#recipe-btn,#fight-btn {background:#29251f;color:#f2cf95}
+.side-title a{color:#805522;font-size:12px}
+#recipe {width:min(650px,88vw);color:#eee4d1;background:#201f1e;border:1px solid #be9b5f;padding:24px}
+#recipe::backdrop{background:#121211aa}
+#recipe textarea,#recipe pre {width:100%;font:14px/1.45 Consolas,monospace;background:#141414;color:#fad695;overflow:auto;user-select:text;padding:10px;white-space:pre}
+#recipe textarea{height:26vh} #recipe pre{max-height:26vh} #recipe button{padding:8px 18px}
+.sidebar {padding-top:8px;padding-bottom:6px}
+.side-title {padding-bottom:4px;margin-bottom:7px}
+.tool-btn {height:42px}
+.brush-size-row {margin:5px 0 6px}
+.tabs {margin-bottom:6px}
+.palette-group {margin-bottom:4px}
+.palette-label {margin-bottom:2px}
+.tile-btn {height:29px}
+.tile-btn canvas {width:23px;height:23px}
+.side-foot {margin-top:5px;padding-top:5px}

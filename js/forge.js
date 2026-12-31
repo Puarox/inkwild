@@ -66,7 +66,7 @@
   }
   function refreshMapHead() {
     $('map-title').textContent = S.map.name;
-    $('map-caption').textContent = '种子 ' + S.map.seedText + ' · 10 枚小组件与散点植被拼成的三境世界。';
+    $('map-caption').textContent = '种子 ' + S.map.seedText + ' · 436 × 156 格';
     $('atlas-code').textContent = 'No. ' + pad3(Math.abs(S.map.seed) % 1000);
     document.title = '墨野 INKWILD · ' + S.map.name + ' — 地图工坊';
   }
@@ -87,6 +87,9 @@
     else if (S.tool === 'eraser') msg = '橡皮 · ' + S.size + '×' + S.size + ' · 清除地形与墨液';
     else if (S.tool === 'picker') msg = '吸色 · 单击地图拾起地形或墨液';
     else if (S.tool === 'pan') msg = '抓手 · 按住拖动画布';
+    else if (S.tool === 'spawn') msg = '点击脚下的地面方块，设置出生点';
+    else if (S.tool === 'decor' || S.tool === 'remove') msg = '点击布景底部的地面格放置 / 移除';
+    else if (S.tool === 'fill') msg = '连通填充 · '+currentBrush().name;
     else msg = info ? '印章 · ' + info.name + ' · 单击地图盖下' : '印章 · 从左侧选择小组件';
     $('status-msg').textContent = msg;
   }
@@ -184,7 +187,7 @@
   }
   function setTool(tool) {
     if (S.stroke) return;
-    if (['brush', 'eraser', 'picker', 'pan', 'stamp'].indexOf(tool) < 0) return;
+    if (!['brush','eraser','picker','pan','stamp','fill','spawn','decor','remove'].includes(tool)) return;
     S.tool = tool;
     if (tool === 'stamp') S.tab = 'stamps';
     else if (tool !== 'pan') S.tab = 'brushes';
@@ -202,14 +205,14 @@
 
   // ===================================================================== 地图快照与编辑
   function takeSnapshot() {
-    return {
-      tiles: new Uint8Array(S.map.tiles), walls: new Uint8Array(S.map.walls), liquids: new Uint8Array(S.map.liquids),
-      features: (S.map.features || []).map(f => Object.assign({}, f))
-    };
+    return Forge.cloneMap(S.map);
   }
   function applySnapshot(snap) {
-    S.map.tiles.set(snap.tiles); S.map.walls.set(snap.walls); S.map.liquids.set(snap.liquids);
-    S.map.features = snap.features.map(f => Object.assign({}, f));
+    S.map=snap; S.saved=false; $('seed-input').value=snap.seedText; refreshMapHead();
+  }
+  function commitMap(map) {
+    if(S.stroke || S.previewOpen) throw Error('请先结束编辑或试走');
+    pushHistorySnapshot(takeSnapshot());applySnapshot(map);markChanged();requestSurface();
   }
   function pushHistorySnapshot(snap) {
     S.history.push(snap); if (S.history.length > 30) S.history.shift();
@@ -370,6 +373,7 @@
     const lights = [];
     R.drawTiles(ctx, fakeGame, art, view, 0.55, lights);
     shadeUnderground(ctx, map);
+    LevelKit.draw(ctx,map,0,0);
     S.lastSurfaceMs = performance.now() - t0;
   }
 
@@ -511,6 +515,14 @@
         updateCursor(); return;
       }
       if (e.button !== 0 || !c.inside) return;
+      if (['fill','spawn','decor','remove'].includes(S.tool)) {
+        const brush=currentBrush();
+        const op={x:c.tx,y:c.ty,op:S.tool==='remove'?'decor':S.tool};
+        if(op.op==='decor'){op.sprite=S.tool==='remove'?null:S.sprite;op.scale=2;}
+        if(op.op==='fill')op.tile=brush.kind==='liquid'?'WATER':IW.TILES[brush.id].key;
+        try { commitMap(LevelKit.edit(S.map,[op]));showToast('已应用 · '+c.tx+', '+c.ty); }
+        catch(err){showToast(err.message,'error');}return;
+      }
       if (S.tool === 'picker') { pickAt(c.tx, c.ty); return; }
       if (S.tool === 'stamp') { if (!S.stamp) showToast('先从左侧选一枚小组件'); else stampAt(c.tx, c.ty); return; }
       if (S.tool === 'brush' || S.tool === 'eraser') {
@@ -561,7 +573,8 @@
   function bindKeys() {
     window.addEventListener('keydown', e => {
       if (S.previewOpen) return;
-      const t = e.target, tag = t && t.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || (t && t.isContentEditable);
+      if(document.querySelector('dialog[open]'))return;
+      const t = e.target, tag = t && t.tagName, typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag==='SELECT' || (t && t.isContentEditable);
       if (e.code === 'Space' && !typing) {
         e.preventDefault();
         if (!S.spaceKey) { S.spaceKey = true; updateCursor(); }
@@ -611,7 +624,7 @@
     if (S.stroke) return;
     const raw = $('seed-input').value.trim() || Forge.DEFAULT_SEED_TEXT;
     const t0 = performance.now();
-    const map = Forge.generate(raw);
+    const map = LevelKit.generate({seed:raw,style:$('style').value});
     const ms = Math.round(performance.now() - t0);
     adoptMap(map, true);
     showToast('「' + map.name + '」已生成 · ' + ms + ' ms · ' + map.features.length + ' 枚组件');
@@ -687,6 +700,7 @@
     applyMap(map) {
       const g = this.game, w = g.world;
       w.tiles.set(map.tiles); w.walls.set(map.walls); w.liquids.set(map.liquids);
+      w.decor = structuredClone(map.decor || []);
       w.explored.fill(1); w.sy.set(Forge.computeSy(map)); w.lakeTop.fill(-1);
       w.landmarks = []; w.waystonePos = []; w.genChests = {};
       w.campY = map.spawn.y;
@@ -753,7 +767,7 @@
     const ro = new ResizeObserver(() => resizeStage()); ro.observe($('stage'));
     resizeStage(); fitView(false); drawCanvas(); updateZoomUI(); updateHoverReadout();
     window.INK_FORGE = {
-      state: S, core: Forge,
+      state: S, core: Forge,commitMap,showToast,
       get map() { return S.map; },
       generateFromInput, generateSeed, randomGenerate, adoptMap, selectBrush, selectStamp, setTool, switchTab, setBrushSize,
       undo, redo, saveMap, exportText, exportMap, importText, fitView, zoomAt, focusBiome, requestSurface, renderSurface,

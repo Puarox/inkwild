@@ -46,7 +46,7 @@
       width: W, height: H, spawn: { x: 30, y: 44 },
       tiles: new Uint8Array(SIZE), walls: new Uint8Array(SIZE), liquids: new Uint8Array(SIZE),
       surface: new Int16Array(W),
-      features: []
+      features: [], decor: []
     };
   }
   function cloneMap(map) {
@@ -55,6 +55,7 @@
       width: W, height: H, spawn: { x: map.spawn.x, y: map.spawn.y },
       tiles: new Uint8Array(map.tiles), walls: new Uint8Array(map.walls), liquids: new Uint8Array(map.liquids),
       surface: new Int16Array(map.surface && map.surface.length === W ? map.surface : computeSy(map)),
+      decor: structuredClone(map.decor || []),
       features: (map.features || []).map(f => Object.assign({}, f))
     };
   }
@@ -121,7 +122,8 @@
       format: FORMAT, version: 1, name: map.name, seed: map.seed, seedText: map.seedText,
       width: W, height: H, spawn: { x: map.spawn.x, y: map.spawn.y },
       tiles: encodeRLE(map.tiles), walls: encodeRLE(map.walls), liquids: encodeRLE(map.liquids),
-      surface: Array.from(map.surface && map.surface.length === W ? map.surface : computeSy(map)),
+      surface: Array.from(computeSy(map)),
+      ...(map.decor?.length ? {decor:structuredClone(map.decor)} : {}),
       features: (map.features || []).map(f => ({ id: f.id, name: f.name, x: f.x, y: f.y }))
     };
   }
@@ -136,7 +138,15 @@
     map.walls = decodeRLE(obj.walls, SIZE, 3, '背景墙');
     map.liquids = decodeRLE(obj.liquids, SIZE, 1, '墨液');
     const sp = obj.spawn || {};
-    map.spawn = { x: clamp(Math.round(Number(sp.x) || 30), 0, W - 1), y: clamp(Math.round(Number(sp.y) || 44), 0, H - 1) };
+    if(obj.version!==1 || !Number.isInteger(sp.x)||!Number.isInteger(sp.y)||sp.x<0||sp.x>=W||sp.y<0||sp.y>=H) throw Error('无效地图版本或出生坐标');
+    map.spawn = { x: sp.x, y: sp.y };
+    if (obj.decor!==undefined) {
+      if(!Array.isArray(obj.decor)||obj.decor.length>128) throw Error('无效布景列表');
+      map.decor=obj.decor.map(({x,y,scale,sprite})=>{
+        if(!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=W||y<0||y>=H||![1,2,3,4].includes(scale)) throw Error('布景坐标或缩放无效');
+        return {x,y,scale,sprite:structuredClone(PixelKit.validate(sprite))};
+      });
+    }
     if (Array.isArray(obj.surface) && obj.surface.length === W) {
       for (let x = 0; x < W; x++) map.surface[x] = clamp(Math.round(Number(obj.surface[x]) || 44), 0, H);
     } else map.surface = computeSy(map);

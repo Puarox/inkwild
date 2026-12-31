@@ -50,6 +50,7 @@
       this.drawLiquids(ctx, game, view, t);
       const lights = [];
       this.drawTiles(ctx, game, art, view, t, lights);
+      if (game.world.decor?.length && window.LevelKit) LevelKit.draw(ctx,game.world,camL,camT);
       this.drawDrops(ctx, game, view, t);
       this.drawEnemies(ctx, game, view, t);
       if (game.boss?.knight) IW.drawKnight(ctx, game.boss, game, camL, camT);

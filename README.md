@@ -17,3 +17,20 @@ A/D 移动，空格跳跃。Shift 在地面翻滚，消耗 28 精力，前 0.24 
 使用 Node 22+ 和本机 Chrome 运行 `node tools/vigil-test.mjs`。该测试在当前目录输出两张截图，使用固定步进和注入伤害验证阶段及胜负，不代表真人通关。旧版 playtest 针对旧白莓与连射规则，不作为新版验收标准。
 
 `node tools/knight-test.mjs` 验证骑士的翻滚规避、火浪、转相与首领切换。`node tools/duel-play.mjs` 仅用移动、翻滚和重斩在战斗模拟中走完 960 生命的完整二相流程。
+
+## 关卡与像素工坊
+
+- **[关卡工坊](forge.html)**：保留画笔、组件、撤销和试走；新增五种地貌风格、AI JSON 配方、出生点/填充/布景工具、整备擂台，以及跨窗口真机试战。
+- **[像素美术工坊](pixels.html)**：确定性的骑士、剑、树、神龛、水晶、旗帜生成器；支持画笔、填充、直线、矩形、镜像、调色板、撤销和 PNG / `ink-sprite/1` JSON 导出。
+- **[AI 工坊约定](AI_WORKSHOP.md)**：地图和像素 JSON 协议、校验、命令行与示例。
+- **`node tools/ink.mjs catalog`**：不需要浏览器，输出可用风格、方块、组件和操作。
+
+![暮钟骑士 · 自定义擂台试战](docs/workshop-battle.png)
+
+像素 UI 截图见 [像素美术工坊](docs/workshop-pixels.png)。
+
+```powershell
+node tools/pixel-unit.mjs       # 像素生成器、编辑器与浏览器/Node 一致性
+node tools/workshop-unit.mjs    # 地图编辑原子性、布景往返、PNG/JSON 批处理 CLI
+node tools/workshop-test.mjs    # Chrome：配方、撤销、真实落笔、跨窗口试战、像素工坊
+```

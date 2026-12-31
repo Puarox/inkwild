@@ -98,6 +98,22 @@
       // 先把场景准备好放在开始遮罩后面；点击后再解除暂停并唤醒 Boss。
       this.prepare();
       window.INK_BATTLE = this;
+      if (location.search==='?forge=1') {
+        this.waiting=true;
+        $('start-btn').disabled=true; $('start-btn').textContent='等待工坊地图 · 请从试战进入';
+        const receive=e=>{
+          const fromForge=e.source===opener && (location.protocol==='file:' ? e.origin==='null' : e.origin===location.origin);
+          if(!opener||!fromForge||e.data?.type!=='ink:level')return;
+          try {
+            const m=IW.Forge.importObject(e.data.map);LevelKit.checkArena(m);
+            this.custom=m;this.prepare();this.waiting=false;
+            $('start-btn').disabled=false;$('start-btn').textContent='试战 · '+m.name;
+            window.removeEventListener('message',receive);
+          }catch(err){$('start-btn').textContent=err.message;}
+        };
+        window.addEventListener('message',receive);
+        window.opener?.postMessage('ink:ready',location.protocol==='file:'?'*':location.origin);
+      }
     },
 
     buildWeaponStrip() {
@@ -142,6 +158,13 @@
      */
     shapeArena(g) {
       const w = g.world, TILE = IW.TILE, W = IW.W;
+      if(this.custom){
+        const m=this.custom,{x,y}=m.spawn;
+        w.tiles.set(m.tiles);w.walls.set(m.walls);w.liquids.set(m.liquids);w.sy.set(IW.Forge.computeSy(m));
+        w.decor=m.decor;w.landmarks=[];w.campY=y;w.spawn={x:(x+.5)*TS,y:y*TS};
+        this.arena={centerX:w.spawn.x,groundY:y*TS,left:(x-16)*TS,right:(x+17)*TS};
+        w.reveal(x,y,48);return;
+      }
       const cx = IW.WORLD_FEATURES.campX, campY = w.campY;
       const floorLeft = cx - 42, floorRight = cx + 42;
       // 两侧崖壁从场地边缘向外逐级升高；内侧至少 6 格，冲刺+跳跃也翻不过去。
@@ -251,6 +274,7 @@
 
     /** 点击开始 / 再战：“蚀月之眼”立刻入场。 */
     begin() {
+      if(this.waiting)return;
       if (this.state !== 'ready' && this.state !== 'over') return;
       if (this.state === 'over') this.prepare();
       const g = this.game;
