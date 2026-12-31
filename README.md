@@ -21,7 +21,8 @@ A/D 移动，空格跳跃。Shift 在地面翻滚，消耗 28 精力，前 0.24 
 ## 关卡与像素工坊
 
 - **[关卡工坊](forge.html)**：保留画笔、组件、撤销和试走；新增五种地貌风格、AI JSON 配方、出生点/填充/布景工具、整备擂台，以及跨窗口真机试战。
-- **[像素美术工坊](pixels.html)**：确定性的骑士、剑、树、神龛、水晶、旗帜生成器；支持画笔、填充、直线、矩形、镜像、调色板、撤销和 PNG / `ink-sprite/1` JSON 导出。
+- **[像素美术工坊](pixels.html)**：确定性的五类怪物与六类器物生成器；支持画笔、填充、直线、矩形、镜像、调色板、撤销和 PNG / `ink-sprite/1` JSON 导出。
+- **[怪物志与怪物试炼](monsters.html)**：五种新怪物——墨魇、骨鸦、棘犬、烛魇、钟傀。可单选一只，也可打完整五阵连战；复用真实战斗、武器精力、受击规则。
 - **[AI 工坊约定](AI_WORKSHOP.md)**：地图和像素 JSON 协议、校验、命令行与示例。
 - **`node tools/ink.mjs catalog`**：不需要浏览器，输出可用风格、方块、组件和操作。
 
@@ -29,8 +30,30 @@ A/D 移动，空格跳跃。Shift 在地面翻滚，消耗 28 精力，前 0.24 
 
 像素 UI 截图见 [像素美术工坊](docs/workshop-pixels.png)。
 
+## 怪物志：五影登场
+
+![怪物志 · 五影登场](docs/monsters-gallery.png)
+
+像素工坊的「怪物」页签里有五个可复现的 32×32 生物生成器；每个怪物都既能在画布上继续改像素，也能直接带入试炼场：
+
+| 怪物 | 外形 | 试炼行为 | 生命 / 伤害 |
+|---|---|---|---|
+| 墨魇 GLOAMLING | 刀耳、骨角、黄眼的林地小魔 | 蹦跳逼近，落地露破绽 | 44 / 10，×3 |
+| 骨鸦 BONECROW | 颅骨面具、寒羽、铜喙 | 盘旋俯冲 | 30 / 9，×3 |
+| 棘犬 THORNHOUND | 熔棘背脊和箭羽卷尾 | 高速奔袭撕咬 | 58 / 14，×2 |
+| 烛魇 EMBERWISP | 兜帽灯灵、火冠、胸口灯芯 | 保持距离，射出墨弹 | 40 / 12，×2 |
+| 钟傀 BELLGOLEM | 石肩、铜钟躯、钟腹裂纹 | 缓慢但沉重地推近 | 116 / 20，×1 |
+
+打开 [monsters.html](monsters.html) 后可用 **全志连战** 依次挑战五阵。J / K 会自动瞄准最近的怪物；Q 每局 3 瓶余烬，其余武器、精力与翻滚规则沿用暮钟试炼。原版 `knight-test` / `vigil-test` 不受影响。
+
+![钟傀 · 怪物试炼](docs/monsters-battle.png)
+
+静态素材包在 `assets/monsters/`：每种怪物各有 `ink-sprite/1` JSON、透明原尺寸 PNG，以及带名称/数值的 `manifest.json`。用 `node tools/export-monsters.mjs` 可从共享生成器重建。
+
 ```powershell
 node tools/pixel-unit.mjs       # 像素生成器、编辑器与浏览器/Node 一致性
+node tools/monster-unit.mjs     # 五种怪物素材包、清单与生成器一致
 node tools/workshop-unit.mjs    # 地图编辑原子性、布景往返、PNG/JSON 批处理 CLI
 node tools/workshop-test.mjs    # Chrome：配方、撤销、真实落笔、跨窗口试战、像素工坊
+node tools/monsters-test.mjs    # Chrome：怪物图鉴、真实键鼠交战、五种 AI、胜负与连战
 ```

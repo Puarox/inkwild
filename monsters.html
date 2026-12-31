@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#121212">
+  <title>墨野 INKWILD · 怪物志</title>
+  <link rel="stylesheet" href="css/battle.css">
+  <link rel="stylesheet" href="css/vigil.css">
+  <link rel="stylesheet" href="css/monsters.css">
+</head>
+<body>
+<div id="app">
+  <canvas id="game" aria-label="墨野怪物试炼场游戏画面"></canvas>
+
+  <div id="hud" hidden>
+    <header class="hud-head">
+      <div class="brand">墨野 <em>INKWILD</em><span>怪物志</span></div>
+      <div class="wave-info">
+        <span id="wave-label">怪物试炼</span>
+        <span class="sep">/</span>
+        <span id="enemy-count">余 0</span>
+      </div>
+    </header>
+
+    <section class="health-panel" aria-label="生命值">
+      <div class="health-head"><span>生命 <em>HP</em></span><span id="hp-text">180 / 180</span></div>
+      <div class="health-bar"><div id="hp-fill"></div><div class="hp-ticks"></div></div>
+    </section>
+    <section class="stamina-panel" aria-label="精力值">
+      <div class="health-head"><span>精力 <em>STAMINA</em></span><span id="stamina-text">100 / 100</span></div>
+      <div class="stamina-bar"><div id="stamina-fill"></div></div>
+      <div id="supplies"></div>
+    </section>
+
+    <div id="wave-banner" class="wave-banner" aria-live="polite">
+      <div class="wb-kicker" id="wb-kicker">BESTIARY</div>
+      <h2 id="wb-title"></h2>
+      <div class="wb-en" id="wb-en"></div>
+      <p id="wb-sub"></p>
+    </div>
+
+    <div id="toast" class="toast" hidden></div>
+    <div id="weapon-strip" class="weapon-strip" role="toolbar" aria-label="武器切换"></div>
+
+    <div class="hint">
+      <span><kbd>A</kbd><kbd>D</kbd> 移动</span>
+      <span><kbd>空格</kbd> 跳跃</span>
+      <span><kbd>Shift</kbd> 翻滚 · 无敌</span>
+      <span><kbd>J / K</kbd> 轻斩 / 重斩</span>
+      <span><kbd>1</kbd>–<kbd>4</kbd> 换武器</span>
+      <span><kbd>Q</kbd> 喝药</span>
+    </div>
+  </div>
+
+  <div id="overlay" class="overlay">
+    <div id="overlay-content" class="panel start-panel"></div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/forge-core.js"></script>
+<script src="js/pixel-kit.js"></script>
+<script src="js/level-kit.js"></script>
+<script src="js/pixelsprites.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/vigil.js"></script>
+<script src="js/knight.js"></script>
+<script src="js/monster-data.js"></script>
+<script src="js/monsters.js"></script>
+</body>
+</html>

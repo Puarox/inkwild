@@ -1,0 +1,82 @@
+{
+  "format": "ink-monsters/1",
+  "pixelFormat": "ink-sprite/1",
+  "generatedBy": "PixelKit.generate",
+  "sprites": [
+    {
+      "kind": "gloamling",
+      "name": "墨魇",
+      "en": "GLOAMLING",
+      "ai": "slime",
+      "label": "跃扑",
+      "hp": 44,
+      "dmg": 10,
+      "speed": 82,
+      "seed": 2026,
+      "width": 32,
+      "height": 32,
+      "json": "gloamling.json",
+      "png": "gloamling.png"
+    },
+    {
+      "kind": "bonecrow",
+      "name": "骨鸦",
+      "en": "BONECROW",
+      "ai": "fly",
+      "label": "盘旋俯冲",
+      "hp": 30,
+      "dmg": 9,
+      "speed": 160,
+      "seed": 2026,
+      "width": 32,
+      "height": 32,
+      "json": "bonecrow.json",
+      "png": "bonecrow.png"
+    },
+    {
+      "kind": "thornhound",
+      "name": "棘犬",
+      "en": "THORNHOUND",
+      "ai": "walker",
+      "label": "奔袭撕咬",
+      "hp": 58,
+      "dmg": 14,
+      "speed": 108,
+      "seed": 2026,
+      "width": 32,
+      "height": 32,
+      "json": "thornhound.json",
+      "png": "thornhound.png"
+    },
+    {
+      "kind": "emberwisp",
+      "name": "烛魇",
+      "en": "EMBERWISP",
+      "ai": "ranged",
+      "label": "远距灯弹",
+      "hp": 40,
+      "dmg": 12,
+      "speed": 104,
+      "seed": 2026,
+      "width": 32,
+      "height": 32,
+      "json": "emberwisp.json",
+      "png": "emberwisp.png"
+    },
+    {
+      "kind": "bellgolem",
+      "name": "钟傀",
+      "en": "BELLGOLEM",
+      "ai": "walker",
+      "label": "重步推进",
+      "hp": 116,
+      "dmg": 20,
+      "speed": 48,
+      "seed": 2026,
+      "width": 32,
+      "height": 32,
+      "json": "bellgolem.json",
+      "png": "bellgolem.png"
+    }
+  ]
+}

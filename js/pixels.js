@@ -3,7 +3,8 @@
   const $ = id => document.getElementById(id);
   const all = selector => [...document.querySelectorAll(selector)];
   const kit = window.PixelKit;
-  const names = {knight:'骑士', sword:'长剑', tree:'古树', shrine:'神龛', crystal:'水晶', banner:'旗帜'};
+  const names = {knight:'骑士', sword:'长剑', tree:'古树', shrine:'神龛', crystal:'水晶', banner:'旗帜', gloamling:'墨魇', bonecrow:'骨鸦', thornhound:'棘犬', emberwisp:'烛魇', bellgolem:'钟傀'};
+  const familyNames = {monsters:'怪物', props:'器物'};
   const icons = {
     map:'M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3zM9 2v17M15 5v17',
     sword:'M3 21l6-6m-5-3 8 8M7 15 17 3l5-1-1 5-12 10',
@@ -22,7 +23,7 @@
   }
   const art = $('art'), frame = $('frame'), stage = $('stage');
   const past = [], future = [];
-  let doc, stroke, timer, tool = 'pixel', color = 'a', cell = 1;
+  let doc, stroke, timer, tool = 'pixel', color = 'a', cell = 1, family = 'monsters';
   const width = () => doc.rows[0].length, height = () => doc.rows.length;
   function notify(message) {
     $('notice').textContent = message;
@@ -91,6 +92,8 @@
     $('size').textContent = `${width()} × ${height()} px ▾`;
     $('undo').disabled = !past.length;
     $('redo').disabled = !future.length;
+    const docFamily = kit.families.monsters.includes(doc.kind) ? 'monsters' : 'props';
+    if (docFamily !== family || !$('gallery').children.length) setFamily(docFamily);
     for (const b of $('gallery').children) b.setAttribute('aria-pressed',doc.kind===b.dataset.kind);
     if (typeof doc.seed==='number'||typeof doc.seed==='string') $('seed').value = doc.seed;
     show(doc);
@@ -188,13 +191,31 @@
   function generate(kind) {
     commit(kit.generate({kind,seed:$('seed').value}));
   }
-  for (const kind of kit.kinds) {
-    const b = document.createElement('button'), c = document.createElement('canvas');
-    paint(c,kit.generate({kind,seed:2026}));
-    b.dataset.kind = kind;
-    b.append(c,names[kind]);
-    b.onclick = () => generate(kind);
-    $('gallery').append(b);
+  function renderGallery() {
+    $('gallery').replaceChildren();
+    for (const kind of kit.families[family]) {
+      const b = document.createElement('button'), c = document.createElement('canvas');
+      paint(c,kit.generate({kind,seed:2026}));
+      b.dataset.kind = kind;
+      b.append(c,names[kind]);
+      b.onclick = () => generate(kind);
+      $('gallery').append(b);
+    }
+  }
+  function setFamily(next) {
+    family = next;
+    for (const b of $('families').children) {
+      const active = b.dataset.family === family;
+      b.setAttribute('aria-selected', active);
+      b.tabIndex = active ? 0 : -1;
+    }
+    renderGallery();
+  }
+  for (const [key,label] of Object.entries(familyNames)) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.role = 'tab'; b.dataset.family = key; b.textContent = label + ' · ' + kit.families[key].length;
+    b.onclick = () => { setFamily(key); generate(kit.families[key][0]); };
+    $('families').append(b);
   }
   $('generator').onsubmit = e => {e.preventDefault(); generate(kit.kinds.includes(doc.kind)?doc.kind:'knight');};
   $('dice').onclick = () => { $('seed').value = Math.floor(Math.random()*1000000); $('generator').requestSubmit(); };
@@ -249,7 +270,8 @@
     else all('[data-tool]')['begilr'.indexOf(key)]?.click();
   });
   selectTool(all('[data-tool]')[0]);
-  generate('knight');
+  setFamily('monsters');
+  generate('gloamling');
   new ResizeObserver(fit).observe(stage);
   window.PixelStudio = {
     load(sprite) { commit(structuredClone(sprite)); return structuredClone(doc); },

@@ -38,6 +38,9 @@ main { display: grid; grid-template-columns: clamp(222px, 19vw, 282px) minmax(0,
 .panel, dialog { background: #1d1e20; border: 1px solid var(--line); border-radius: 9px; box-shadow: 0 8px 24px #0002 }
 aside { padding: clamp(14px, 1.35vw, 22px); display: flex; flex-direction: column }
 #gallery { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin: 18px 0 }
+#families { display: flex; gap: 6px; margin: 12px 0 0 }
+#families button { flex: 1; padding: 5px 6px; min-height: 30px; font: 12px var(--mono); background: #161719; border-color: #343436; color: #a9a39d }
+#families button[aria-selected=true] { background: #392c22; border-color: #cd925d; color: var(--gold) }
 #gallery button { flex-direction: column; font-size: 13px; gap: 6px; padding: 10px 0 6px; background: #161719; border-color: #343436; color: #c6bfb7 }
 #gallery button:hover { border-color: var(--bronze) }
 #gallery button[aria-pressed=true], button[aria-pressed=true] { background: #392c22; border-color: #cd925d; color: var(--gold) }
@@ -80,14 +83,15 @@ textarea { min-height: 200px; resize: vertical; font-size: 13px }
 #notice { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); border-radius: 6px; padding: 10px 18px; color: var(--gold); background: #332921; border: 1px solid var(--bronze); max-width: 94vw; overflow-wrap: anywhere }
 @media(max-width: 1020px) {
   main { grid-template-columns: 1fr 215px; min-height: 0 }
-  .library { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 190px; gap: 8px 16px }
-  #gallery { grid-template-columns: repeat(6,1fr); grid-row: 1/3; margin: 0 }
+  .library { grid-column: 1/-1; display: grid; grid-template-columns: 1fr 190px; grid-template-areas: "tabs generator" "gallery import"; gap: 8px 16px }
+  #families { grid-area: tabs; margin: 0; align-self: center }
+  #gallery { grid-area: gallery; grid-template-columns: repeat(6,1fr); margin: 0 }
   .library h2 { display: none }
-  #generator { border: 0; padding: 0; display: flex; gap: 4px }
+  #generator { grid-area: generator; border: 0; padding: 0; display: flex; gap: 4px }
   #generator label { display: none }
   #generator .row { margin: 0; gap: 4px }
   #seed { padding: 8px 4px }
-  .library .wide { margin: 0; font-size: 12px; padding: 4px; min-height: 34px }
+  .library .wide { grid-area: import; margin: 0; font-size: 12px; padding: 4px; min-height: 34px }
   #generator .wide { width: 58px; flex-shrink: 0 }
   #generator svg:not(#dice svg) { display: none }
   .workspace { min-height: 570px }
@@ -98,11 +102,14 @@ textarea { min-height: 200px; resize: vertical; font-size: 13px }
   .brand small, footer small, nav svg { display: none }
   nav { gap: 0; margin-left: 0 }
   main { display: flex; flex-direction: column; gap: 10px }
-  .library { display: flex; gap: 10px; padding: 10px }
-  #gallery { gap: 4px }
+  .library { display: flex; flex-wrap: wrap; align-items: stretch; gap: 10px; padding: 10px }
+  #families { flex: 1 1 100%; margin: 0 }
+  #gallery { flex: 1 1 100%; gap: 4px; margin: 0 }
   #gallery canvas { height: 36px; width: 100% }
   #gallery button { font-size: 11px }
+  #generator { flex: 1 1 calc(55% - 5px) }
   #generator .wide { width: 35% }
+  .library > #import { flex: 1 1 calc(45% - 5px) }
   .workspace { min-height: 0 }
   #stage { min-height: 82vw }
   .bar { padding: 6px; gap: 2px }

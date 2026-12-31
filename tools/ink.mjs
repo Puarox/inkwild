@@ -7,7 +7,7 @@ globalThis.window=globalThis;
 globalThis.PixelKit=require('../js/pixel-kit.js');
 for(const file of ['data','world','forge-core','level-kit'])require('../js/'+file+'.js');
 const F=IW.Forge,L=LevelKit,P=PixelKit;
-const help={commands:['catalog','level','arena','inspect','check','sprite','png','batch'],level:{style:L.styles,tiles:L.tiles,stamps:L.stamps,ops:['rect','line','fill','stamp','spawn','decor'],example:{style:'ridge',seed:123,ops:[{op:'spawn',x:30,y:44}]},battleReady:'Flatten with arena, then call check; do not put platforms or pillars inside the 33-tile arena.'},sprite:{kind:P.kinds,ops:['pixel','line','rect','fill','palette','mirror'],example:{kind:'sword',seed:1,ops:[{op:'mirror',axis:'x'}]}},usage:'node tools/ink.mjs COMMAND [input.json|-] [output|-] [base.json]'};
+const help={commands:['catalog','level','arena','inspect','check','sprite','png','batch'],level:{style:L.styles,tiles:L.tiles,stamps:L.stamps,ops:['rect','line','fill','stamp','spawn','decor'],example:{style:'ridge',seed:123,ops:[{op:'spawn',x:30,y:44}]},battleReady:'Flatten with arena, then call check; do not put platforms or pillars inside the 33-tile arena.'},sprite:{kind:P.kinds,families:P.families,ops:['pixel','line','rect','fill','palette','mirror'],example:{kind:'sword',seed:1,ops:[{op:'mirror',axis:'x'}]}},usage:'node tools/ink.mjs COMMAND [input.json|-] [output|-] [base.json]'};
 function png(doc){
   const {rows,palette}=P.validate(doc),w=rows[0].length,h=rows.length;
   const raw=Buffer.alloc(h*(w*4+1)),head=Buffer.alloc(13);
